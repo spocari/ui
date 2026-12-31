@@ -348,7 +348,9 @@ func (l *layouter) placeAbsolute(e *Element) {
 	}
 	x += st.TranslateX.Of(e.box.w)
 	y += st.TranslateY.Of(e.box.h)
-	offset(e, x, y)
+	// On whole pixels: centred in an odd-sized viewport it would lie at
+	// half of one, where text (rounded down) and clips (rounded) part.
+	offset(e, math.Floor(x), math.Floor(y))
 }
 
 // offset moves e and its flow descendants (absolute ones are placed on

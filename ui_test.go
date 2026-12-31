@@ -514,3 +514,20 @@ func TestZIndexTopLayer(t *testing.T) {
 		t.Error("DrawTop left the top layer held")
 	}
 }
+
+// A window centred in an odd-sized viewport lies on whole pixels, so that
+// what clips its text does not cut off the first column of it.
+func TestCentredOnWholePixels(t *testing.T) {
+	const css = `#w { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 50px; height: 20px; }`
+	d, err := NewDocument(`<div id="w"></div>`, css)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, size := range []int{100, 101} {
+		d.Update(size, size, -1, -1)
+		b := d.ByID("w").box
+		if b.x != 25 || b.y != float64((size-20)/2) {
+			t.Errorf("in %d: at %v, %v", size, b.x, b.y)
+		}
+	}
+}
